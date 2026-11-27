@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Council Election Studio</title>
+  <!-- Load Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom print styling for Campaign Poster output */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-poster,
+      #printable-poster * {
+        visibility: visible;
+      }
+      #printable-poster {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 2rem;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 2px solid #cbd5e1 !important;
+        box-shadow: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans antialiased">
+
+  <!-- TOP HEADER BAR -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Title -->
+      <div class="flex items-center gap-3">
+        <div class="bg-amber-400 text-slate-950 p-2 rounded-xl shadow-sm">
+          <i data-lucide="megaphone" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">
+            Student Council Election Studio
+          </h1>
+          <p class="text-xs text-slate-300">
+            Self-Paced Speech Builder • Level A1+ / A2
+          </p>
+        </div>
+      </div>
+
+      <!-- Model Example Button -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button
+          id="open-example-btn"
+          type="button"
+          class="flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold px-3.5 py-2 rounded-xl text-xs sm:text-sm shadow-sm transition cursor-pointer"
+        >
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>Example Speech</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 5-STAGE PROGRESS STEPPER -->
+    <div class="bg-slate-800/90 border-t border-slate-700/80">
+      <div class="max-w-7xl mx-auto px-2 sm:px-4 py-2 overflow-x-auto">
+        <div id="stage-stepper" class="flex items-center justify-between min-w-[600px] gap-1">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE TAB SWITCHER (Visible only on small screens) -->
+  <div class="lg:hidden bg-white border-b border-slate-200 px-4 py-2 flex gap-2 sticky top-[108px] z-20">
+    <button
+      id="mobile-tab-build"
+      type="button"
+      class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition bg-slate-900 text-white"
+    >
+      1. Build Activity
+    </button>
+    <button
+      id="mobile-tab-preview"
+      type="button"
+      class="flex-1 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 transition bg-slate-100 text-slate-600"
+    >
+      <i data-lucide="eye" class="w-4 h-4"></i>
+      <span id="mobile-word-count">My Speech (0 words)</span>
+    </button>
+  </div>
+
+  <!-- MAIN SPLIT-SCREEN WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    
+    <!-- LEFT PANE: INTERACTIVE SCAFFOLDED ACTIVITY (7 cols on desktop) -->
+    <section id="build-pane" class="lg:col-span-7 space-y-6">
+      <div id="stage-content-container">
+        <!-- Active Stage UI injected here -->
+      </div>
+
+      <!-- STAGE NAVIGATION BUTTONS -->
+      <div id="stage-nav-controls" class="flex items-center justify-between pt-1">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- RIGHT PANE: LIVE SPEECH TELEPROMPTER (5 cols on desktop) -->
+    <aside id="preview-pane" class="lg:col-span-5 lg:sticky lg:top-[124px] hidden lg:block">
+      <div
+        id="printable-poster"
+        class="bg-white rounded-2xl shadow-md border-2 border-slate-200 overflow-hidden"
+      >
+        <!-- Teleprompter Top Banner -->
+        <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-1.5 text-amber-400 text-xs font-bold uppercase tracking-wider">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Live Speech Teleprompter
+            </div>
+            <div id="teleprompter-header-meta" class="text-sm font-bold mt-0.5">
+              Your Name • Class President
+            </div>
+          </div>
+
+          <!-- Font Size Switcher -->
+          <div id="font-size-controls" class="flex items-center gap-1 bg-slate-800 p-1 rounded-xl no-print">
+            <button type="button" data-size="text-sm" class="font-sz-btn px-2 py-1 rounded-lg text-xs font-bold transition cursor-pointer text-slate-300 hover:text-white">A</button>
+            <button type="button" data-size="text-lg" class="font-sz-btn px-2 py-1 rounded-lg text-xs font-bold transition cursor-pointer bg-amber-400 text-slate-950">A+</button>
+            <button type="button" data-size="text-2xl" class="font-sz-btn px-2 py-1 rounded-lg text-xs font-bold transition cursor-pointer text-slate-300 hover:text-white">A++</button>
+          </div>
+        </div>
+
+        <!-- Slogan Ribbon -->
+        <div id="teleprompter-slogan-bar" class="hidden bg-amber-50 border-b border-amber-200 px-5 py-2.5 text-center">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-800">
+            Campaign Slogan:
+          </span>
+          <span id="teleprompter-slogan-text" class="text-sm font-bold text-slate-900 italic"></span>
+        </div>
+
+        <!-- Live Assembled Speech Body -->
+        <div id="teleprompter-body" class="p-5 sm:p-6 space-y-4 leading-relaxed text-slate-800 text-lg">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Teleprompter Footer Stats -->
+        <div class="bg-slate-100 px-5 py-3 border-t border-slate-200 flex items-center justify-between text-xs text-slate-600 no-print">
+          <span>Length: <strong id="teleprompter-word-count">0 words</strong></span>
+          <span>Est. Speaking Time: <strong id="teleprompter-read-time">~5 sec</strong></span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- FOOTER WITH RESET BUTTON -->
+  <footer class="bg-white border-t border-slate-200 mt-10 py-4 px-4 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div>
+        Your progress saves automatically in this browser. Designed for self-paced A1+ / A2 learners.
+      </div>
+      <button
+        id="open-reset-btn"
+        type="button"
+        class="flex items-center gap-1.5 text-rose-600 hover:text-rose-700 font-semibold px-3 py-1.5 rounded-xl hover:bg-rose-50 transition cursor-pointer"
+      >
+        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+        <span>Reset / Start Over</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: EXAMPLE SPEECH INSPIRATION -->
+  <div id="example-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="book-open" class="w-5 h-5 text-amber-400"></i>
+          <h3 class="font-bold text-base">Model Example Speech (A2 Level)</h3>
+        </div>
+        <button id="close-example-x" type="button" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-4 text-sm leading-relaxed text-slate-800 max-h-[75vh] overflow-y-auto">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950">
+          <strong>Candidate:</strong> Sofia • <strong>Role:</strong> Class President • <strong>Slogan:</strong> “Your voice, your class, our future!”
+        </div>
+
+        <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <p>
+            <span class="text-xs font-bold uppercase text-blue-700 block">1. Greeting</span>
+            Hello everyone! My name is Sofia, and I am excited to run for Class President.
+          </p>
+          <p>
+            <span class="text-xs font-bold uppercase text-emerald-700 block">2. Promise #1 (Recycling &amp; Green Spaces)</span>
+            First, I want to talk about Recycling &amp; Green Spaces. If you vote for me, I will put recycling bins in every classroom. Together, we can plant a small school garden and keep our playground clean.
+          </p>
+          <p>
+            <span class="text-xs font-bold uppercase text-indigo-700 block">3. Promise #2 (More Sports &amp; Clubs)</span>
+            Second, I care about More Sports &amp; Clubs. I promise to ask for new sports equipment like soccer balls and jump ropes. My first plan is to organize fun Friday games so everyone can join.
+          </p>
+          <p>
+            <span class="text-xs font-bold uppercase text-amber-700 block">4. Strong Ending &amp; Call to Action</span>
+            I am hardworking, friendly, and always ready to listen to your ideas. Every student in our class matters to me. <strong>Don't forget to vote for Sofia this Friday! Thank you!</strong>
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-slate-50 px-5 py-3 border-t border-slate-200 flex justify-end">
+        <button id="close-example-btn" type="button" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold px-4 py-2 rounded-xl text-sm cursor-pointer">
+          Got it, Back to My Speech
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: RESET CONFIRMATION -->
+  <div id="reset-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 p-6 space-y-4">
+      <h3 class="text-lg font-bold text-slate-900">Start Over from Stage 1?</h3>
+      <p class="text-sm text-slate-600">
+        This will erase your current speech and let you start fresh from the beginning. Are you sure?
+      </p>
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <button id="cancel-reset-btn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-100 cursor-pointer">
+          Cancel
+        </button>
+        <button id="confirm-reset-btn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold cursor-pointer">
+          Yes, Reset Everything
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION LOGIC -->
+  <script>
+    // --- PEDAGOGICAL DATA & SCAFFOLDS (A1+ to A2 Level) ---
+    const ROLES = [
+      {
+        id: 'class-president',
+        title: 'Class President',
+        description: 'Lead your class, organize fun events, and share student ideas with teachers.',
+        icon: 'award',
+        slogans: [
+          'A better class for every student!',
+          'Your voice, your class, our future!',
+          'Working together for a fun school year!',
+          'Listen, help, and lead with kindness!'
+        ]
+      },
+      {
+        id: 'eco-leader',
+        title: 'School Eco-Club Leader',
+        description: 'Keep the school clean, plant trees, and help everyone recycle.',
+        icon: 'leaf',
+        slogans: [
+          'A cleaner, greener school for everyone!',
+          'Small actions today, a green planet tomorrow!',
+          'Keep our school clean and green!',
+          'Together we can save our Earth!'
+        ]
+      },
+      {
+        id: 'youth-mayor',
+        title: 'Community Youth Mayor',
+        description: 'Represent young people in your neighborhood and improve local parks.',
+        icon: 'megaphone',
+        slogans: [
+          'Strong youth, strong community!',
+          'Making our neighborhood safe and fun!',
+          'Big ideas from young leaders!',
+          'Together for a better neighborhood!'
+        ]
+      }
+    ];
+
+    const GREETING_TEMPLATES = [
+      {
+        id: 'friendly',
+        label: 'Friendly & Energetic',
+        build: (name, role) => `Hello everyone! My name is ${name || '[Your Name]'}, and I am excited to run for ${role}.`
+      },
+      {
+        id: 'polite',
+        label: 'Polite & Clear',
+        build: (name, role) => `Good morning, students and teachers! I am ${name || '[Your Name]'}, and I want to be your next ${role}.`
+      },
+      {
+        id: 'confident',
+        label: 'Short & Strong',
+        build: (name, role) => `Hi friends! My name is ${name || '[Your Name]'}. Today, I am asking for your vote for ${role}.`
+      }
+    ];
+
+    const ISSUES = [
+      {
+        id: 'lunches',
+        title: 'Better School Lunches',
+        shortDesc: 'More healthy, tasty food and longer lunch breaks.',
+        icon: 'utensils',
+        color: 'bg-orange-100 text-orange-700 border-orange-300',
+        vocab: [
+          { word: 'healthy', def: 'good for your body', example: 'healthy fruit and vegetables' },
+          { word: 'fresh', def: 'newly made or picked', example: 'fresh food every day' },
+          { word: 'options', def: 'different choices', example: 'more lunch options' },
+          { word: 'delicious', def: 'tastes very good', example: 'delicious meals for students' },
+          { word: 'menu', def: 'list of food to choose', example: 'improve the school menu' },
+          { word: 'hungry', def: 'needing food', example: 'nobody feels hungry in class' }
+        ]
+      },
+      {
+        id: 'sports',
+        title: 'More Sports & Clubs',
+        shortDesc: 'New games, art clubs, and fun after-school activities.',
+        icon: 'trophy',
+        color: 'bg-blue-100 text-blue-700 border-blue-300',
+        vocab: [
+          { word: 'equipment', def: 'balls, nets, and tools for sports', example: 'buy new sports equipment' },
+          { word: 'active', def: 'moving and playing', example: 'stay active and strong' },
+          { word: 'clubs', def: 'groups for hobbies like art or chess', example: 'start new after-school clubs' },
+          { word: 'teamwork', def: 'working well together', example: 'learn teamwork and friendship' },
+          { word: 'join', def: 'become part of a group', example: 'everyone can join for free' },
+          { word: 'tournaments', def: 'fun sports competitions', example: 'organize friendly tournaments' }
+        ]
+      },
+      {
+        id: 'environment',
+        title: 'Recycling & Green Spaces',
+        shortDesc: 'Clean classrooms, recycling bins, and a school garden.',
+        icon: 'leaf',
+        color: 'bg-emerald-100 text-emerald-700 border-emerald-300',
+        vocab: [
+          { word: 'recycle', def: 'use paper and plastic again', example: 'recycle paper and bottles' },
+          { word: 'clean', def: 'free from trash or dirt', example: 'keep our playground clean' },
+          { word: 'garden', def: 'a place to grow plants and flowers', example: 'plant a school garden' },
+          { word: 'plastic', def: 'material used for bottles and bags', example: 'use less plastic every day' },
+          { word: 'bins', def: 'containers for trash or recycling', example: 'put recycling bins in every room' },
+          { word: 'protect', def: 'keep safe from harm', example: 'protect nature together' }
+        ]
+      },
+      {
+        id: 'kindness',
+        title: 'Anti-Bullying & Kindness',
+        shortDesc: 'Make sure every student feels safe, included, and respected.',
+        icon: 'heart',
+        color: 'bg-rose-100 text-rose-700 border-rose-300',
+        vocab: [
+          { word: 'safe', def: 'protected from danger or hurt', example: 'feel safe at school' },
+          { word: 'respect', def: 'treat others well', example: 'show respect to everyone' },
+          { word: 'kindness', def: 'being friendly and helpful', example: 'celebrate kindness every week' },
+          { word: 'include', def: 'invite others to join', example: 'include new students at lunch' },
+          { word: 'listen', def: 'pay attention when someone speaks', example: 'listen to your ideas' },
+          { word: 'fair', def: 'treating everyone equally', example: 'create fair rules for all' }
+        ]
+      },
+      {
+        id: 'tech',
+        title: 'Better Wi-Fi & Tech',
+        shortDesc: 'Faster internet, working tablets, and fun coding lessons.',
+        icon: 'wifi',
+        color: 'bg-indigo-100 text-indigo-700 border-indigo-300',
+        vocab: [
+          { word: 'improve', def: 'make something better', example: 'improve our school Wi-Fi' },
+          { word: 'computers', def: 'machines for learning and typing', example: 'fix broken computers' },
+          { word: 'fast', def: 'quick, not slow', example: 'fast internet for research' },
+          { word: 'learn', def: 'get new knowledge or skills', example: 'learn basic coding skills' },
+          { word: 'charge', def: 'give battery power to a device', example: 'add charging stations' },
+          { word: 'modern', def: 'new and up-to-date', example: 'modern tools for our classroom' }
+        ]
+      }
+    ];
+
+    const SENTENCE_STARTERS = [
+      'If you vote for me, I will ',
+      'I promise to ',
+      'Together, we can ',
+      'My first plan is to '
+    ];
+
+    const CLOSING_VALUES = [
+      {
+        id: 'hardworking',
+        text: 'I am hardworking, friendly, and always ready to listen to your ideas.'
+      },
+      {
+        id: 'reliable',
+        text: 'I am honest, helpful, and I will work every day to make our school better.'
+      },
+      {
+        id: 'team',
+        text: 'I believe in teamwork, kindness, and making sure every student has a voice.'
+      }
+    ];
+
+    const CALLS_TO_ACTION = [
+      {
+        id: 'friday',
+        build: (name) => `Don't forget to vote for ${name || '[Your Name]'} this Friday! Thank you!`
+      },
+      {
+        id: 'together',
+        build: (name) => `Please vote for ${name || '[Your Name]'} so we can make these changes together! Thank you!`
+      },
+      {
+        id: 'best',
+        build: (name) => `Make the best choice for our future—vote for ${name || '[Your Name]'}! Thank you very much!`
+      }
+    ];
+
+    const STAGES = [
+      { id: 1, title: 'Profile & Greeting', minutes: 5 },
+      { id: 2, title: 'Issues & Word Bank', minutes: 8 },
+      { id: 3, title: 'Campaign Promises', minutes: 12 },
+      { id: 4, title: 'Strong Ending', minutes: 8 },
+      { id: 5, title: 'Rehearsal & Poster', minutes: 12 }
+    ];
+
+    const STORAGE_KEY = 'election_studio_html_v1';
+
+    const DEFAULT_STATE = {
+      currentStage: 1,
+      candidateName: '',
+      roleId: 'class-president',
+      slogan: '',
+      greetingId: 'friendly',
+      selectedIssues: [],
+      promises: {
+        issue0: '',
+        issue1: ''
+      },
+      closingValueId: 'hardworking',
+      customClosingLine: '',
+      callToActionId: 'friday'
+    };
+
+    // --- RUNTIME STATE ---
+    let state = loadState();
+    let mobileTab = 'build';
+    let fontSize = 'text-lg';
+    let sentenceFeedback = { issue0: null, issue1: null };
+    let copiedToast = false;
+    let isSpeaking = false;
+    let speechRate = 0.95;
+    let practiceStopwatch = 0;
+    let stopwatchInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : { ...DEFAULT_STATE, selectedIssues: [], promises: { issue0: '', issue1: '' } };
+      } catch (err) {
+        return { ...DEFAULT_STATE, selectedIssues: [], promises: { issue0: '', issue1: '' } };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Could not save progress:', err);
+      }
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // --- DERIVED HELPERS ---
+    function getDerivedData() {
+      const selectedRole = ROLES.find((r) => r.id === state.roleId) || ROLES[0];
+      const selectedGreetingObj = GREETING_TEMPLATES.find((g) => g.id === state.greetingId) || GREETING_TEMPLATES[0];
+      const issueObj0 = ISSUES.find((i) => i.id === state.selectedIssues[0]) || null;
+      const issueObj1 = ISSUES.find((i) => i.id === state.selectedIssues[1]) || null;
+      const selectedClosingValue = CLOSING_VALUES.find((c) => c.id === state.closingValueId) || CLOSING_VALUES[0];
+      const selectedCTA = CALLS_TO_ACTION.find((c) => c.id === state.callToActionId) || CALLS_TO_ACTION[0];
+
+      const cleanName = state.candidateName.trim();
+      const greetingSentence = selectedGreetingObj.build(cleanName, selectedRole.title);
+      const ctaSentence = selectedCTA.build(cleanName);
+
+      const lines = [greetingSentence];
+      if (state.slogan.trim()) {
+        lines.push(`My campaign slogan is: "${state.slogan.trim()}"`);
+      }
+      lines.push('');
+
+      if (issueObj0) {
+        const p0 = state.promises.issue0.trim() || `[Write your promise about ${issueObj0.title}]`;
+        lines.push(`First, I want to talk about ${issueObj0.title}. ${p0}`);
+      } else {
+        lines.push('[Choose Issue #1 in Stage 2 and write your promise in Stage 3.]');
+      }
+
+      if (issueObj1) {
+        const p1 = state.promises.issue1.trim() || `[Write your promise about ${issueObj1.title}]`;
+        lines.push(`Second, I care about ${issueObj1.title}. ${p1}`);
+      } else {
+        lines.push('[Choose Issue #2 in Stage 2 and write your promise in Stage 3.]');
+      }
+
+      lines.push('');
+      const customPart = state.customClosingLine.trim() ? ` ${state.customClosingLine.trim()}` : '';
+      lines.push(`${selectedClosingValue.text}${customPart}`);
+      lines.push(ctaSentence);
+
+      const fullText = lines.join('\n');
+      const wordCount = fullText
+        .replace(/\[.*?\]/g, '')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean).length;
+      const estimatedReadSeconds = Math.max(5, Math.round((wordCount / 105) * 60));
+
+      return {
+        selectedRole,
+        selectedGreetingObj,
+        issueObj0,
+        issueObj1,
+        selectedClosingValue,
+        selectedCTA,
+        greetingSentence,
+        ctaSentence,
+        fullText,
+        wordCount,
+        estimatedReadSeconds
+      };
+    }
+
+    function isStageComplete(stageId) {
+      if (stageId === 1) return state.candidateName.trim().length > 0 && state.slogan.trim().length > 0;
+      if (stageId === 2) return state.selectedIssues.length === 2;
+      if (stageId === 3) return state.promises.issue0.trim().length > 5 && state.promises.issue1.trim().length > 5;
+      if (stageId === 4) return Boolean(state.closingValueId && state.callToActionId);
+      if (stageId === 5) return isStageComplete(1) && isStageComplete(2) && isStageComplete(3);
+      return false;
+    }
+
+    function formatStopwatch(totalSecs) {
+      const mins = Math.floor(totalSecs / 60);
+      const secs = totalSecs % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    // --- RENDER FUNCTIONS ---
+    function renderStepper() {
+      const container = document.getElementById('stage-stepper');
+      container.innerHTML = STAGES.map((stage) => {
+        const active = state.currentStage === stage.id;
+        const done = isStageComplete(stage.id);
+        const btnClass = active
+          ? 'bg-blue-600 text-white shadow-sm ring-2 ring-amber-400/80'
+          : done
+          ? 'bg-slate-700/70 text-emerald-300 hover:bg-slate-700'
+          : 'text-slate-300 hover:bg-slate-700/50';
+        const badgeClass = active
+          ? 'bg-amber-400 text-slate-950'
+          : done
+          ? 'bg-emerald-500 text-slate-950'
+          : 'bg-slate-600 text-white';
+        const subClass = active ? 'text-blue-100' : 'text-slate-400';
+
+        return `
+          <button
+            type="button"
+            data-stage-jump="${stage.id}"
+            class="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium transition cursor-pointer ${btnClass}"
+          >
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold shrink-0 ${badgeClass}">
+              ${done && !active ? '✓' : stage.id}
+            </span>
+            <div class="text-left leading-tight">
+              <div class="truncate">${escapeHTML(stage.title)}</div>
+              <div class="text-[10px] ${subClass}">~${stage.minutes} mins</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderTeleprompter() {
+      const d = getDerivedData();
+      document.getElementById('teleprompter-header-meta').textContent =
+        `${state.candidateName.trim() || 'Your Name'} • ${d.selectedRole.title}`;
+
+      const sloganBar = document.getElementById('teleprompter-slogan-bar');
+      if (state.slogan.trim()) {
+        sloganBar.classList.remove('hidden');
+        document.getElementById('teleprompter-slogan-text').textContent = `“${state.slogan.trim()}”`;
+      } else {
+        sloganBar.classList.add('hidden');
+      }
+
+      const bodyEl = document.getElementById('teleprompter-body');
+      bodyEl.className = `p-5 sm:p-6 space-y-4 leading-relaxed text-slate-800 ${fontSize}`;
+
+      const issue0HTML = d.issueObj0
+        ? `<p>
+            <span class="font-semibold text-slate-900">First, I want to talk about ${escapeHTML(d.issueObj0.title)}. </span>
+            ${
+              state.promises.issue0.trim()
+                ? `<span>${escapeHTML(state.promises.issue0.trim())}</span>`
+                : `<span class="text-slate-400 italic text-sm">[Write Promise #1 in Stage 3...]</span>`
+            }
+          </p>`
+        : `<p class="text-slate-400 italic text-sm border border-dashed border-slate-300 rounded-xl p-3">
+            [Pick Issue #1 in Stage 2 to add your first campaign promise here.]
+          </p>`;
+
+      const issue1HTML = d.issueObj1
+        ? `<p>
+            <span class="font-semibold text-slate-900">Second, I care about ${escapeHTML(d.issueObj1.title)}. </span>
+            ${
+              state.promises.issue1.trim()
+                ? `<span>${escapeHTML(state.promises.issue1.trim())}</span>`
+                : `<span class="text-slate-400 italic text-sm">[Write Promise #2 in Stage 3...]</span>`
+            }
+          </p>`
+        : `<p class="text-slate-400 italic text-sm border border-dashed border-slate-300 rounded-xl p-3">
+            [Pick Issue #2 in Stage 2 to add your second campaign promise here.]
+          </p>`;
+
+      bodyEl.innerHTML = `
+        <p class="bg-blue-50/60 p-3.5 rounded-xl border border-blue-100">
+          ${escapeHTML(d.greetingSentence)}
+        </p>
+        <div class="space-y-1">${issue0HTML}</div>
+        <div class="space-y-1">${issue1HTML}</div>
+        <p class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+          ${escapeHTML(d.selectedClosingValue.text)}
+          ${state.customClosingLine.trim() ? ` ${escapeHTML(state.customClosingLine.trim())}` : ''}
+          <strong class="text-blue-900"> ${escapeHTML(d.ctaSentence)}</strong>
+        </p>
+      `;
+
+      document.getElementById('teleprompter-word-count').textContent = `${d.wordCount} words`;
+      document.getElementById('teleprompter-read-time').textContent = `~${d.estimatedReadSeconds} sec`;
+      document.getElementById('mobile-word-count').textContent = `My Speech (${d.wordCount} words)`;
+    }
+
+    function renderStageContent() {
+      const container = document.getElementById('stage-content-container');
+      const d = getDerivedData();
+
+      if (state.currentStage === 1) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 space-y-6">
+            <div class="border-b border-slate-100 pb-4">
+              <div class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 text-xs font-bold px-2.5 py-1 rounded-full mb-2">
+                <i data-lucide="clock" class="w-3.5 h-3.5"></i> Stage 1 of 5 • ~5 Minutes
+              </div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Create Your Candidate Profile</h2>
+              <p class="text-slate-600 text-sm mt-1">
+                First, choose the leadership role you want, write your name, and pick a short campaign slogan.
+              </p>
+            </div>
+
+            <!-- 1A: Role -->
+            <div class="space-y-3">
+              <label class="block text-sm font-bold text-slate-800">1. Which role are you running for?</label>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                ${ROLES.map((role) => {
+                  const isSelected = state.roleId === role.id;
+                  return `
+                    <button
+                      type="button"
+                      data-role-id="${role.id}"
+                      class="role-card-btn text-left p-4 rounded-xl border-2 transition cursor-pointer flex flex-col justify-between ${
+                        isSelected ? 'border-blue-600 bg-blue-50/70 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white'
+                      }"
+                    >
+                      <div>
+                        <div class="w-9 h-9 rounded-xl flex items-center justify-center mb-2.5 ${
+                          isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'
+                        }">
+                          <i data-lucide="${role.icon}" class="w-5 h-5"></i>
+                        </div>
+                        <div class="font-bold text-sm text-slate-900">${escapeHTML(role.title)}</div>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHTML(role.description)}</p>
+                      </div>
+                      ${
+                        isSelected
+                          ? `<div class="mt-3 text-xs font-bold text-blue-700 flex items-center gap-1">
+                              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Selected
+                            </div>`
+                          : ''
+                      }
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- 1B: Name -->
+            <div class="space-y-2">
+              <label for="candidate-name-input" class="block text-sm font-bold text-slate-800">2. What is your name?</label>
+              <input
+                id="candidate-name-input"
+                type="text"
+                placeholder="Type your first name (e.g., Alex or Maria)"
+                value="${escapeHTML(state.candidateName)}"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-base"
+              />
+            </div>
+
+            <!-- 1C: Slogan -->
+            <div class="space-y-2.5">
+              <label for="campaign-slogan-input" class="block text-sm font-bold text-slate-800">3. Choose or write your Campaign Slogan</label>
+              <p class="text-xs text-slate-500">
+                A slogan is a short, positive sentence people remember. Click an idea below or write your own:
+              </p>
+              <div class="flex flex-wrap gap-2">
+                ${d.selectedRole.slogans
+                  .map(
+                    (s) => `
+                    <button
+                      type="button"
+                      data-slogan="${escapeHTML(s)}"
+                      class="slogan-chip-btn text-xs px-3 py-2 rounded-xl border transition cursor-pointer text-left ${
+                        state.slogan === s
+                          ? 'bg-amber-100 border-amber-400 text-amber-950 font-semibold'
+                          : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700'
+                      }"
+                    >
+                      “${escapeHTML(s)}”
+                    </button>
+                  `
+                  )
+                  .join('')}
+              </div>
+              <input
+                id="campaign-slogan-input"
+                type="text"
+                placeholder="Or type your own short slogan here..."
+                value="${escapeHTML(state.slogan)}"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm"
+              />
+            </div>
+
+            <!-- 1D: Greeting -->
+            <div class="space-y-2.5 pt-2 border-t border-slate-100">
+              <label class="block text-sm font-bold text-slate-800">4. Pick your opening greeting:</label>
+              <div class="space-y-2">
+                ${GREETING_TEMPLATES.map((g) => {
+                  const active = state.greetingId === g.id;
+                  return `
+                    <button
+                      type="button"
+                      data-greeting-id="${g.id}"
+                      class="greeting-option-btn w-full text-left p-3.5 rounded-xl border transition cursor-pointer flex items-start gap-3 ${
+                        active ? 'border-blue-600 bg-blue-50/60' : 'border-slate-200 hover:bg-slate-50'
+                      }"
+                    >
+                      <div class="mt-0.5 w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
+                        active ? 'border-blue-600 bg-blue-600' : 'border-slate-400'
+                      }">
+                        ${active ? '<div class="w-1.5 h-1.5 rounded-full bg-white"></div>' : ''}
+                      </div>
+                      <div>
+                        <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">${escapeHTML(g.label)}</div>
+                        <div class="text-sm text-slate-900 font-medium mt-0.5">
+                          “${escapeHTML(g.build(state.candidateName.trim(), d.selectedRole.title))}”
+                        </div>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.currentStage === 2) {
+        const chosenIssues = [d.issueObj0, d.issueObj1].filter(Boolean);
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 space-y-6">
+            <div class="border-b border-slate-100 pb-4">
+              <div class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 text-xs font-bold px-2.5 py-1 rounded-full mb-2">
+                <i data-lucide="clock" class="w-3.5 h-3.5"></i> Stage 2 of 5 • ~8 Minutes
+              </div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Choose 2 Issues &amp; Explore Words</h2>
+              <p class="text-slate-600 text-sm mt-1">
+                Pick <strong>exactly two</strong> things you want to improve. When you click an issue, you will unlock helpful English words to use in your speech!
+              </p>
+            </div>
+
+            <div class="flex items-center justify-between bg-slate-100 px-4 py-2.5 rounded-xl">
+              <span class="text-sm font-medium text-slate-700">Selected Topics:</span>
+              <span class="text-sm font-bold px-3 py-0.5 rounded-full ${
+                state.selectedIssues.length === 2 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+              }">
+                ${state.selectedIssues.length} of 2 chosen
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${ISSUES.map((issue) => {
+                const index = state.selectedIssues.indexOf(issue.id);
+                const isSelected = index !== -1;
+                return `
+                  <button
+                    type="button"
+                    data-issue-id="${issue.id}"
+                    class="issue-card-btn text-left p-4 rounded-xl border-2 transition cursor-pointer relative ${
+                      isSelected ? 'border-blue-600 bg-blue-50/50 shadow-sm' : 'border-slate-200 hover:border-slate-300 bg-white'
+                    }"
+                  >
+                    ${
+                      isSelected
+                        ? `<span class="absolute top-3 right-3 bg-blue-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">
+                            Issue #${index + 1}
+                          </span>`
+                        : ''
+                    }
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center border mb-3 ${issue.color}">
+                      <i data-lucide="${issue.icon}" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-base">${escapeHTML(issue.title)}</h3>
+                    <p class="text-xs text-slate-600 mt-1">${escapeHTML(issue.shortDesc)}</p>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${
+              chosenIssues.length > 0
+                ? `<div class="space-y-4 pt-3 border-t border-slate-200">
+                    <div class="flex items-center gap-2">
+                      <i data-lucide="sparkles" class="w-5 h-5 text-amber-500"></i>
+                      <h3 class="font-bold text-slate-900 text-base">Your Unlocked Word Banks (Read &amp; Study)</h3>
+                    </div>
+                    <p class="text-xs text-slate-600">
+                      Read these words and examples. You will have these word buttons ready in Stage 3!
+                    </p>
+                    ${chosenIssues
+                      .map(
+                        (issue, idx) => `
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+                          <div class="font-bold text-sm text-blue-900 flex items-center gap-2">
+                            <span class="bg-blue-600 text-white text-xs px-2 py-0.5 rounded-lg">Issue #${idx + 1}</span>
+                            <span>${escapeHTML(issue.title)} — Key Vocabulary</span>
+                          </div>
+                          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            ${issue.vocab
+                              .map(
+                                (v) => `
+                                <div class="bg-white p-2.5 rounded-xl border border-slate-200/90 text-xs">
+                                  <div class="font-bold text-slate-900 text-sm">${escapeHTML(v.word)}</div>
+                                  <div class="text-slate-600 mt-0.5">= ${escapeHTML(v.def)}</div>
+                                  <div class="text-blue-700 italic mt-1">“${escapeHTML(v.example)}”</div>
+                                </div>
+                              `
+                              )
+                              .join('')}
+                          </div>
+                        </div>
+                      `
+                      )
+                      .join('')}
+                  </div>`
+                : ''
+            }
+          </div>
+        `;
+      } else if (state.currentStage === 3) {
+        const slots = [
+          { key: 'issue0', obj: d.issueObj0, num: 1 },
+          { key: 'issue1', obj: d.issueObj1, num: 2 }
+        ];
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 space-y-6">
+            <div class="border-b border-slate-100 pb-4">
+              <div class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 text-xs font-bold px-2.5 py-1 rounded-full mb-2">
+                <i data-lucide="clock" class="w-3.5 h-3.5"></i> Stage 3 of 5 • ~12 Minutes
+              </div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Write Your Campaign Promises</h2>
+              <p class="text-slate-600 text-sm mt-1">
+                Tell voters what you will do! Click a <strong>Sentence Starter</strong> to start your sentence, then click <strong>Word Bank</strong> words or type your own ideas.
+              </p>
+            </div>
+
+            ${
+              state.selectedIssues.length < 2
+                ? `<div class="bg-amber-50 border border-amber-300 rounded-xl p-5 text-center space-y-3">
+                    <p class="text-sm text-amber-900 font-medium">
+                      You need to pick 2 issues in Stage 2 before writing your promises!
+                    </p>
+                    <button
+                      type="button"
+                      data-stage-jump="2"
+                      class="bg-amber-500 hover:bg-amber-600 text-white font-semibold px-4 py-2 rounded-xl text-sm cursor-pointer"
+                    >
+                      Go Back to Stage 2
+                    </button>
+                  </div>`
+                : `<div class="space-y-8">
+                    ${slots
+                      .map(({ key, obj, num }) => {
+                        if (!obj) return '';
+                        const fb = sentenceFeedback[key];
+                        const wc = state.promises[key].trim().split(/\s+/).filter(Boolean).length;
+                        return `
+                          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
+                            <div class="flex items-center justify-between flex-wrap gap-2">
+                              <h3 class="font-bold text-base sm:text-lg text-slate-900 flex items-center gap-2">
+                                <span class="bg-blue-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg">
+                                  Promise #${num}
+                                </span>
+                                <span>${escapeHTML(obj.title)}</span>
+                              </h3>
+                            </div>
+
+                            <!-- Sentence Starters -->
+                            <div class="space-y-1.5">
+                              <div class="text-xs font-bold text-slate-600 uppercase tracking-wider">
+                                Step A: Click a Sentence Starter
+                              </div>
+                              <div class="flex flex-wrap gap-2">
+                                ${SENTENCE_STARTERS.map(
+                                  (starter) => `
+                                  <button
+                                    type="button"
+                                    data-insert-slot="${key}"
+                                    data-insert-text="${escapeHTML(starter)}"
+                                    class="insert-chip-btn bg-blue-100 hover:bg-blue-200 text-blue-900 border border-blue-300 text-xs font-semibold px-3 py-1.5 rounded-xl transition cursor-pointer"
+                                  >
+                                    + “${escapeHTML(starter)}...”
+                                  </button>
+                                `
+                                ).join('')}
+                              </div>
+                            </div>
+
+                            <!-- Word Bank Chips -->
+                            <div class="space-y-1.5">
+                              <div class="text-xs font-bold text-slate-600 uppercase tracking-wider">
+                                Step B: Click Words from Your Word Bank (Optional)
+                              </div>
+                              <div class="flex flex-wrap gap-1.5">
+                                ${obj.vocab
+                                  .map(
+                                    (v) => `
+                                    <button
+                                      type="button"
+                                      title="${escapeHTML(v.def)} (e.g., ${escapeHTML(v.example)})"
+                                      data-insert-slot="${key}"
+                                      data-insert-text="${escapeHTML(v.word)}"
+                                      class="insert-chip-btn bg-white hover:bg-amber-50 text-slate-800 border border-slate-300 hover:border-amber-400 text-xs px-2.5 py-1 rounded-lg transition cursor-pointer"
+                                    >
+                                      + ${escapeHTML(v.word)}
+                                    </button>
+                                  `
+                                  )
+                                  .join('')}
+                              </div>
+                            </div>
+
+                            <!-- Textarea -->
+                            <div class="space-y-2">
+                              <label for="promise-textarea-${key}" class="block text-xs font-bold text-slate-600 uppercase tracking-wider">
+                                Step C: Complete 1 or 2 clear sentences
+                              </label>
+                              <textarea
+                                id="promise-textarea-${key}"
+                                data-promise-slot="${key}"
+                                rows="3"
+                                placeholder="Example: If you vote for me, I will improve ${escapeHTML(obj.title.toLowerCase())} for everyone."
+                                class="promise-textarea w-full p-3.5 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm bg-white"
+                              >${escapeHTML(state.promises[key])}</textarea>
+                            </div>
+
+                            <!-- Check Button -->
+                            <div class="flex items-center justify-between flex-wrap gap-2">
+                              <button
+                                type="button"
+                                data-check-slot="${key}"
+                                class="check-sentence-btn inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition cursor-pointer"
+                              >
+                                <i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i>
+                                <span>Check My Sentence</span>
+                              </button>
+                              <span id="word-count-${key}" class="text-xs text-slate-500">${wc} words</span>
+                            </div>
+
+                            <!-- Feedback Box -->
+                            ${
+                              fb
+                                ? `<div class="p-3.5 rounded-xl border text-xs space-y-1.5 ${
+                                    fb.type === 'success'
+                                      ? 'bg-emerald-50 border-emerald-300 text-emerald-950'
+                                      : fb.type === 'warning'
+                                      ? 'bg-amber-50 border-amber-300 text-amber-950'
+                                      : 'bg-blue-50 border-blue-300 text-blue-950'
+                                  }">
+                                    ${(fb.positives || [])
+                                      .map(
+                                        (p) => `
+                                        <div class="flex items-start gap-1.5 font-medium text-emerald-800">
+                                          <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                                          <span>${escapeHTML(p)}</span>
+                                        </div>`
+                                      )
+                                      .join('')}
+                                    ${(fb.tips || [])
+                                      .map(
+                                        (t) => `
+                                        <div class="flex items-start gap-1.5 font-medium">
+                                          <i data-lucide="help-circle" class="w-4 h-4 shrink-0 mt-0.5 text-amber-600"></i>
+                                          <span>${escapeHTML(t)}</span>
+                                        </div>`
+                                      )
+                                      .join('')}
+                                  </div>`
+                                : ''
+                            }
+                          </div>
+                        `;
+                      })
+                      .join('')}
+                  </div>`
+            }
+          </div>
+        `;
+      } else if (state.currentStage === 4) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 space-y-6">
+            <div class="border-b border-slate-100 pb-4">
+              <div class="inline-flex items-center gap-1.5 bg-blue-50 text-blue-700 text-xs font-bold px-2.5 py-1 rounded-full mb-2">
+                <i data-lucide="clock" class="w-3.5 h-3.5"></i> Stage 4 of 5 • ~8 Minutes
+              </div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Build a Strong Ending</h2>
+              <p class="text-slate-600 text-sm mt-1">
+                Great speeches finish with confidence! Choose why you are a good leader and ask students for their vote.
+              </p>
+            </div>
+
+            <!-- 4A: Closing Value -->
+            <div class="space-y-3">
+              <label class="block text-sm font-bold text-slate-800">
+                1. Choose a sentence about your personality &amp; values:
+              </label>
+              <div class="space-y-2.5">
+                ${CLOSING_VALUES.map((item) => {
+                  const active = state.closingValueId === item.id;
+                  return `
+                    <button
+                      type="button"
+                      data-closing-id="${item.id}"
+                      class="closing-value-btn w-full text-left p-4 rounded-xl border-2 transition cursor-pointer flex items-start gap-3 ${
+                        active ? 'border-blue-600 bg-blue-50/60' : 'border-slate-200 hover:bg-slate-50'
+                      }"
+                    >
+                      <div class="mt-0.5 w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
+                        active ? 'border-blue-600 bg-blue-600' : 'border-slate-400'
+                      }">
+                        ${active ? '<div class="w-1.5 h-1.5 rounded-full bg-white"></div>' : ''}
+                      </div>
+                      <span class="text-sm text-slate-900 font-medium">“${escapeHTML(item.text)}”</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- 4B: Personal Line -->
+            <div class="space-y-2">
+              <label for="custom-closing-input" class="block text-sm font-bold text-slate-800">
+                2. Add one personal sentence (Optional):
+              </label>
+              <p class="text-xs text-slate-500">
+                For example: “I love our school and want everyone to be happy.” or “I will never give up on you.”
+              </p>
+              <input
+                id="custom-closing-input"
+                type="text"
+                placeholder="Write one extra encouraging sentence here..."
+                value="${escapeHTML(state.customClosingLine)}"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm"
+              />
+            </div>
+
+            <!-- 4C: Call to Action -->
+            <div class="space-y-3 pt-2 border-t border-slate-100">
+              <label class="block text-sm font-bold text-slate-800">
+                3. Choose your final Call to Action (Ask for the vote!):
+              </label>
+              <div class="space-y-2.5">
+                ${CALLS_TO_ACTION.map((cta) => {
+                  const active = state.callToActionId === cta.id;
+                  return `
+                    <button
+                      type="button"
+                      data-cta-id="${cta.id}"
+                      class="cta-option-btn w-full text-left p-4 rounded-xl border-2 transition cursor-pointer flex items-start gap-3 ${
+                        active ? 'border-blue-600 bg-blue-50/60' : 'border-slate-200 hover:bg-slate-50'
+                      }"
+                    >
+                      <div class="mt-0.5 w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
+                        active ? 'border-blue-600 bg-blue-600' : 'border-slate-400'
+                      }">
+                        ${active ? '<div class="w-1.5 h-1.5 rounded-full bg-white"></div>' : ''}
+                      </div>
+                      <span class="text-sm text-slate-900 font-medium">
+                        “${escapeHTML(cta.build(state.candidateName.trim()))}”
+                      </span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.currentStage === 5) {
+        const running = Boolean(stopwatchInterval);
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 space-y-6">
+            <div class="border-b border-slate-100 pb-4">
+              <div class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-full mb-2">
+                <i data-lucide="trophy" class="w-3.5 h-3.5"></i> Stage 5 of 5 • ~12 Minutes
+              </div>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Rehearsal Studio &amp; Final Speech</h2>
+              <p class="text-slate-600 text-sm mt-1">
+                Listen to how your speech sounds, practice reading it out loud with the stopwatch, and save your final work!
+              </p>
+            </div>
+
+            <!-- Celebration Badge -->
+            <div class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white rounded-2xl p-5 flex flex-col sm:flex-row items-center gap-4 shadow-md border border-amber-400/40">
+              <div class="bg-amber-400 text-slate-950 p-3.5 rounded-2xl shrink-0">
+                <i data-lucide="award" class="w-8 h-8"></i>
+              </div>
+              <div class="text-center sm:text-left">
+                <div class="text-xs font-bold uppercase tracking-wider text-amber-300">Campaign Ready!</div>
+                <h3 class="text-lg font-bold mt-0.5">
+                  Great job, ${escapeHTML(state.candidateName.trim() || 'Future Leader')}!
+                </h3>
+                <p class="text-xs text-slate-300 mt-1">
+                  You wrote a <strong>${d.wordCount}-word</strong> campaign speech for
+                  <strong>${escapeHTML(d.selectedRole.title)}</strong> (~${d.estimatedReadSeconds} seconds speaking time).
+                </p>
+              </div>
+            </div>
+
+            <!-- Audio Pronunciation & Speed -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+              <div class="text-xs font-bold text-slate-600 uppercase tracking-wider">
+                1. Listen &amp; Check Pronunciation
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <button
+                  id="toggle-tts-btn"
+                  type="button"
+                  class="flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm shadow-sm transition cursor-pointer ${
+                    isSpeaking ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white'
+                  }"
+                >
+                  <i data-lucide="${isSpeaking ? 'pause' : 'volume-2'}" class="w-4 h-4"></i>
+                  <span>${isSpeaking ? 'Stop Audio' : 'Listen to My Speech'}</span>
+                </button>
+
+                <div class="flex items-center bg-white border border-slate-300 rounded-xl p-1 text-xs font-semibold">
+                  <button
+                    type="button"
+                    data-rate="0.75"
+                    class="tts-rate-btn px-3 py-1.5 rounded-lg transition cursor-pointer ${
+                      speechRate === 0.75 ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
+                    }"
+                  >
+                    🐢 Slow (0.75x)
+                  </button>
+                  <button
+                    type="button"
+                    data-rate="0.95"
+                    class="tts-rate-btn px-3 py-1.5 rounded-lg transition cursor-pointer ${
+                      speechRate === 0.95 ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
+                    }"
+                  >
+                    🐇 Normal (1x)
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Practice Reading Stopwatch -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="text-xs font-bold text-slate-600 uppercase tracking-wider">
+                  2. Practice Reading Stopwatch (Target: 35–60 Seconds)
+                </div>
+                <span id="stopwatch-display" class="font-mono text-lg font-bold text-slate-900 bg-white px-3 py-1 rounded-xl border border-slate-200">
+                  ${formatStopwatch(practiceStopwatch)}
+                </span>
+              </div>
+              <p class="text-xs text-slate-600">
+                Stand up, smile, and read your speech from the Teleprompter on the right!
+              </p>
+              <div class="flex items-center gap-2">
+                <button
+                  id="stopwatch-toggle-btn"
+                  type="button"
+                  class="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                    running ? 'bg-amber-500 text-slate-950' : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                  }"
+                >
+                  <i data-lucide="${running ? 'pause' : 'play'}" class="w-3.5 h-3.5"></i>
+                  <span>${running ? 'Pause Stopwatch' : 'Start Reading Stopwatch'}</span>
+                </button>
+                <button
+                  id="stopwatch-reset-btn"
+                  type="button"
+                  class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 transition cursor-pointer"
+                >
+                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                  <span>Reset</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Export Final Product -->
+            <div class="space-y-3 pt-2 border-t border-slate-100">
+              <div class="text-xs font-bold text-slate-600 uppercase tracking-wider">
+                3. Save or Print Your Final Speech
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <button
+                  id="copy-speech-btn"
+                  type="button"
+                  class="flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 px-4 rounded-xl text-sm transition cursor-pointer"
+                >
+                  <i data-lucide="${copiedToast ? 'check' : 'copy'}" class="w-4 h-4 ${copiedToast ? 'text-emerald-400' : ''}"></i>
+                  <span>${copiedToast ? 'Copied!' : 'Copy Speech'}</span>
+                </button>
+
+                <button
+                  id="download-txt-btn"
+                  type="button"
+                  class="flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-xl text-sm transition cursor-pointer"
+                >
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                  <span>Download .txt</span>
+                </button>
+
+                <button
+                  id="print-poster-btn"
+                  type="button"
+                  class="flex items-center justify-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold py-3 px-4 rounded-xl text-sm transition cursor-pointer"
+                >
+                  <i data-lucide="printer" class="w-4 h-4"></i>
+                  <span>Print Poster</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderNavigationControls() {
+      const navEl = document.getElementById('stage-nav-controls');
+      const isFirst = state.currentStage === 1;
+      const nextStage = STAGES[state.currentStage];
+
+      navEl.innerHTML = `
+        <button
+          id="prev-stage-btn"
+          type="button"
+          ${isFirst ? 'disabled' : ''}
+          class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold transition ${
+            isFirst
+              ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+              : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer'
+          }"
+        >
+          <i data-lucide="chevron-left" class="w-4 h-4"></i> Previous Step
+        </button>
+
+        ${
+          nextStage
+            ? `<button
+                id="next-stage-btn"
+                type="button"
+                class="flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm transition cursor-pointer"
+              >
+                <span>Next: ${escapeHTML(nextStage.title)}</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>`
+            : `<button
+                id="footer-tts-btn"
+                type="button"
+                class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm transition cursor-pointer"
+              >
+                <i data-lucide="volume-2" class="w-4 h-4"></i>
+                <span>${isSpeaking ? 'Stop Audio' : 'Read Aloud'}</span>
+              </button>`
+        }
+      `;
+    }
+
+    function updateMobileLayout() {
+      const buildPane = document.getElementById('build-pane');
+      const previewPane = document.getElementById('preview-pane');
+      const tabBuildBtn = document.getElementById('mobile-tab-build');
+      const tabPreviewBtn = document.getElementById('mobile-tab-preview');
+
+      if (mobileTab === 'build') {
+        buildPane.classList.remove('hidden');
+        previewPane.classList.add('hidden');
+        previewPane.classList.add('lg:block');
+        tabBuildBtn.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition bg-slate-900 text-white';
+        tabPreviewBtn.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 transition bg-slate-100 text-slate-600';
+      } else {
+        buildPane.classList.add('hidden');
+        buildPane.classList.add('lg:block');
+        previewPane.classList.remove('hidden');
+        tabBuildBtn.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition bg-slate-100 text-slate-600';
+        tabPreviewBtn.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold flex items-center justify-center gap-1.5 transition bg-blue-600 text-white';
+      }
+    }
+
+    function renderAll() {
+      renderStepper();
+      renderStageContent();
+      renderNavigationControls();
+      renderTeleprompter();
+      updateMobileLayout();
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    }
+
+    // --- ACTIONS & HANDLERS ---
+    function setStage(stageNum) {
+      if ('speechSynthesis' in window && isSpeaking) {
+        window.speechSynthesis.cancel();
+        isSpeaking = false;
+      }
+      state.currentStage = stageNum;
+      mobileTab = 'build';
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleIssue(issueId) {
+      const idx = state.selectedIssues.indexOf(issueId);
+      if (idx !== -1) {
+        state.selectedIssues = state.selectedIssues.filter((id) => id !== issueId);
+      } else if (state.selectedIssues.length >= 2) {
+        state.selectedIssues = [state.selectedIssues[0], issueId];
+      } else {
+        state.selectedIssues = [...state.selectedIssues, issueId];
+      }
+      saveState();
+      renderAll();
+    }
+
+    function insertTextIntoPromise(slotKey, textToInsert) {
+      const current = state.promises[slotKey] || '';
+      const needsSpace = current.length > 0 && !current.endsWith(' ') && !current.endsWith('\n');
+      state.promises[slotKey] = current + (needsSpace ? ' ' : '') + textToInsert;
+      sentenceFeedback[slotKey] = null;
+      saveState();
+      renderAll();
+      const ta = document.getElementById(`promise-textarea-${slotKey}`);
+      if (ta) {
+        ta.focus();
+        ta.setSelectionRange(ta.value.length, ta.value.length);
+      }
+    }
+
+    function checkSentence(slotKey) {
+      const d = getDerivedData();
+      const issueObj = slotKey === 'issue0' ? d.issueObj0 : d.issueObj1;
+      const raw = (state.promises[slotKey] || '').trim();
+
+      if (!raw) {
+        sentenceFeedback[slotKey] = {
+          type: 'warning',
+          tips: ['Your box is empty! Click a blue Sentence Starter button above to begin.']
+        };
+        renderAll();
+        return;
+      }
+
+      const tips = [];
+      const positives = [];
+
+      if (raw[0] !== raw[0].toUpperCase()) {
+        tips.push('Start your sentence with a CAPITAL letter (for example: "I" or "If").');
+      } else {
+        positives.push('Starts with a capital letter!');
+      }
+
+      if (!/[.!?]$/.test(raw)) {
+        tips.push('End your sentence with a period (.) or exclamation mark (!).');
+      } else {
+        positives.push('Has clear ending punctuation!');
+      }
+
+      const words = raw.split(/\s+/).filter(Boolean);
+      if (words.length < 6) {
+        tips.push('Try adding a few more details so voters understand your plan (aim for 8–20 words).');
+      } else {
+        positives.push(`Great length (${words.length} words)!`);
+      }
+
+      if (issueObj) {
+        const lower = raw.toLowerCase();
+        const usedVocab = issueObj.vocab.filter((v) => lower.includes(v.word.toLowerCase()));
+        if (usedVocab.length > 0) {
+          positives.push(`Awesome! You used word bank vocabulary: "${usedVocab.map((v) => v.word).join(', ')}".`);
+        } else {
+          const suggestions = issueObj.vocab.slice(0, 3).map((v) => v.word).join(', ');
+          tips.push(`Tip: Try using a word from your Word Bank (like: ${suggestions}).`);
+        }
+      }
+
+      sentenceFeedback[slotKey] = {
+        type: tips.length === 0 ? 'success' : 'info',
+        positives,
+        tips
+      };
+      renderAll();
+    }
+
+    function toggleSpeechSynthesis() {
+      if (!('speechSynthesis' in window)) return;
+      if (isSpeaking) {
+        window.speechSynthesis.cancel();
+        isSpeaking = false;
+        renderAll();
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const d = getDerivedData();
+      const cleanSpeech = d.fullText.replace(/\[.*?\]/g, '');
+      const utterance = new SpeechSynthesisUtterance(cleanSpeech);
+      utterance.lang = 'en-US';
+      utterance.rate = speechRate;
+      utterance.onend = () => {
+        isSpeaking = false;
+        renderAll();
+      };
+      utterance.onerror = () => {
+        isSpeaking = false;
+        renderAll();
+      };
+
+      isSpeaking = true;
+      renderAll();
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function copySpeechToClipboard() {
+      const d = getDerivedData();
+      const cleanSpeech = d.fullText.replace(/\[.*?\]/g, '');
+
+      // Use textarea fallback compatible with iFrame & browser environments
+      const tempArea = document.createElement('textarea');
+      tempArea.value = cleanSpeech;
+      tempArea.style.position = 'fixed';
+      tempArea.style.opacity = '0';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+        copiedToast = true;
+        renderAll();
+        setTimeout(() => {
+          copiedToast = false;
+          renderAll();
+        }, 2500);
+      } catch (err) {
+        console.error('Copy failed:', err);
+      }
+      document.body.removeChild(tempArea);
+    }
+
+    function downloadSpeechTxt() {
+      const d = getDerivedData();
+      const cleanSpeech = d.fullText.replace(/\[.*?\]/g, '');
+      const header = `========================================\nCAMPAIGN SPEECH: ${state.candidateName.trim() || 'STUDENT CANDIDATE'}\nRUNNING FOR: ${d.selectedRole.title.toUpperCase()}\nSLOGAN: "${state.slogan.trim() || 'Vote for me!'}"\n========================================\n\n`;
+      const blob = new Blob([header + cleanSpeech], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(state.candidateName.trim() || 'campaign').toLowerCase().replace(/\s+/g, '_')}_speech.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // --- EVENT DELEGATION ---
+    document.addEventListener('click', (e) => {
+      const target = e.target;
+
+      // Stage Jump (Stepper or Stage 3 shortcut)
+      const jumpBtn = target.closest('[data-stage-jump]');
+      if (jumpBtn) {
+        setStage(Number(jumpBtn.getAttribute('data-stage-jump')));
+        return;
+      }
+
+      // Previous / Next buttons
+      if (target.closest('#prev-stage-btn') && state.currentStage > 1) {
+        setStage(state.currentStage - 1);
+        return;
+      }
+      if (target.closest('#next-stage-btn') && state.currentStage < 5) {
+        setStage(state.currentStage + 1);
+        return;
+      }
+
+      // Stage 1: Role selection
+      const roleBtn = target.closest('.role-card-btn');
+      if (roleBtn) {
+        state.roleId = roleBtn.getAttribute('data-role-id');
+        saveState();
+        renderAll();
+        return;
+      }
+
+      // Stage 1: Slogan chip
+      const sloganBtn = target.closest('.slogan-chip-btn');
+      if (sloganBtn) {
+        state.slogan = sloganBtn.getAttribute('data-slogan');
+        saveState();
+        renderAll();
+        return;
+      }
+
+      // Stage 1: Greeting template
+      const greetBtn = target.closest('.greeting-option-btn');
+      if (greetBtn) {
+        state.greetingId = greetBtn.getAttribute('data-greeting-id');
+        saveState();
+        renderAll();
+        return;
+      }
+
+      // Stage 2: Issue selection
+      const issueBtn = target.closest('.issue-card-btn');
+      if (issueBtn) {
+        toggleIssue(issueBtn.getAttribute('data-issue-id'));
+        return;
+      }
+
+      // Stage 3: Insert starter or vocab chip
+      const insertBtn = target.closest('.insert-chip-btn');
+      if (insertBtn) {
+        insertTextIntoPromise(
+          insertBtn.getAttribute('data-insert-slot'),
+          insertBtn.getAttribute('data-insert-text')
+        );
+        return;
+      }
+
+      // Stage 3: Check sentence
+      const checkBtn = target.closest('.check-sentence-btn');
+      if (checkBtn) {
+        checkSentence(checkBtn.getAttribute('data-check-slot'));
+        return;
+      }
+
+      // Stage 4: Closing value
+      const closingBtn = target.closest('.closing-value-btn');
+      if (closingBtn) {
+        state.closingValueId = closingBtn.getAttribute('data-closing-id');
+        saveState();
+        renderAll();
+        return;
+      }
+
+      // Stage 4: Call to Action
+      const ctaBtn = target.closest('.cta-option-btn');
+      if (ctaBtn) {
+        state.callToActionId = ctaBtn.getAttribute('data-cta-id');
+        saveState();
+        renderAll();
+        return;
+      }
+
+      // Stage 5: TTS Audio
+      if (target.closest('#toggle-tts-btn') || target.closest('#footer-tts-btn')) {
+        toggleSpeechSynthesis();
+        return;
+      }
+
+      // Stage 5: TTS Speed
+      const rateBtn = target.closest('.tts-rate-btn');
+      if (rateBtn) {
+        speechRate = Number(rateBtn.getAttribute('data-rate'));
+        renderAll();
+        return;
+      }
+
+      // Stage 5: Stopwatch Toggle & Reset
+      if (target.closest('#stopwatch-toggle-btn')) {
+        if (stopwatchInterval) {
+          clearInterval(stopwatchInterval);
+          stopwatchInterval = null;
+        } else {
+          stopwatchInterval = setInterval(() => {
+            practiceStopwatch += 1;
+            const disp = document.getElementById('stopwatch-display');
+            if (disp) disp.textContent = formatStopwatch(practiceStopwatch);
+          }, 1000);
+        }
+        renderAll();
+        return;
+      }
+      if (target.closest('#stopwatch-reset-btn')) {
+        if (stopwatchInterval) {
+          clearInterval(stopwatchInterval);
+          stopwatchInterval = null;
+        }
+        practiceStopwatch = 0;
+        renderAll();
+        return;
+      }
+
+      // Stage 5: Copy, Download, Print
+      if (target.closest('#copy-speech-btn')) {
+        copySpeechToClipboard();
+        return;
+      }
+      if (target.closest('#download-txt-btn')) {
+        downloadSpeechTxt();
+        return;
+      }
+      if (target.closest('#print-poster-btn')) {
+        window.print();
+        return;
+      }
+
+      // Teleprompter Font Size
+      const fontBtn = target.closest('.font-sz-btn');
+      if (fontBtn) {
+        fontSize = fontBtn.getAttribute('data-size');
+        document.querySelectorAll('.font-sz-btn').forEach((b) => {
+          if (b.getAttribute('data-size') === fontSize) {
+            b.className = 'font-sz-btn px-2 py-1 rounded-lg text-xs font-bold transition cursor-pointer bg-amber-400 text-slate-950';
+          } else {
+            b.className = 'font-sz-btn px-2 py-1 rounded-lg text-xs font-bold transition cursor-pointer text-slate-300 hover:text-white';
+          }
+        });
+        renderTeleprompter();
+        return;
+      }
+
+      // Mobile Tabs
+      if (target.closest('#mobile-tab-build')) {
+        mobileTab = 'build';
+        updateMobileLayout();
+        return;
+      }
+      if (target.closest('#mobile-tab-preview')) {
+        mobileTab = 'preview';
+        updateMobileLayout();
+        return;
+      }
+
+      // Example Modal
+      if (target.closest('#open-example-btn')) {
+        document.getElementById('example-modal').classList.remove('hidden');
+        return;
+      }
+      if (target.closest('#close-example-x') || target.closest('#close-example-btn')) {
+        document.getElementById('example-modal').classList.add('hidden');
+        return;
+      }
+
+      // Reset Modal
+      if (target.closest('#open-reset-btn')) {
+        document.getElementById('reset-modal').classList.remove('hidden');
+        return;
+      }
+      if (target.closest('#cancel-reset-btn')) {
+        document.getElementById('reset-modal').classList.add('hidden');
+        return;
+      }
+      if (target.closest('#confirm-reset-btn')) {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        isSpeaking = false;
+        if (stopwatchInterval) {
+          clearInterval(stopwatchInterval);
+          stopwatchInterval = null;
+        }
+        practiceStopwatch = 0;
+        sentenceFeedback = { issue0: null, issue1: null };
+        state = { ...DEFAULT_STATE, selectedIssues: [], promises: { issue0: '', issue1: '' } };
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {}
+        document.getElementById('reset-modal').classList.add('hidden');
+        renderAll();
+        return;
+      }
+    });
+
+    // Live text input updates without losing focus
+    document.addEventListener('input', (e) => {
+      const target = e.target;
+
+      if (target.id === 'candidate-name-input') {
+        state.candidateName = target.value;
+        saveState();
+        renderStepper();
+        renderTeleprompter();
+        // Update live greeting previews inside Stage 1
+        const d = getDerivedData();
+        document.querySelectorAll('.greeting-option-btn').forEach((btn) => {
+          const gid = btn.getAttribute('data-greeting-id');
+          const tmpl = GREETING_TEMPLATES.find((g) => g.id === gid);
+          if (tmpl) {
+            btn.querySelector('div:last-child div:last-child').textContent =
+              `“${tmpl.build(state.candidateName.trim(), d.selectedRole.title)}”`;
+          }
+        });
+        return;
+      }
+
+      if (target.id === 'campaign-slogan-input') {
+        state.slogan = target.value;
+        saveState();
+        renderStepper();
+        renderTeleprompter();
+        return;
+      }
+
+      if (target.classList.contains('promise-textarea')) {
+        const slot = target.getAttribute('data-promise-slot');
+        state.promises[slot] = target.value;
+        sentenceFeedback[slot] = null;
+        saveState();
+        renderStepper();
+        renderTeleprompter();
+        const wcEl = document.getElementById(`word-count-${slot}`);
+        if (wcEl) {
+          const count = target.value.trim().split(/\s+/).filter(Boolean).length;
+          wcEl.textContent = `${count} words`;
+        }
+        return;
+      }
+
+      if (target.id === 'custom-closing-input') {
+        state.customClosingLine = target.value;
+        saveState();
+        renderTeleprompter();
+        return;
+      }
+    });
+
+    // Initialize app on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
